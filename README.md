@@ -1,7 +1,7 @@
 # Simple clock for Elliot
 Built using modules and discrete components I had in stock.
 
-<img src="doc/IMG_2885.JPG" width="300"/>
+<img src="doc/IMG_2885.JPG" width="300"/><img src="doc/IMG_2886.JPG" width="300"/>
 
 # Modules
 * TM1637 display
