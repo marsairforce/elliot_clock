@@ -9,9 +9,14 @@
  * - DS1307 RTC module from Adafruit
  * - TM1637 4-digit LED module from 'China'
  * - 7805 regulator and slide switch, 9V snap for power.
- */
+ *
+ * This depends on some of our other libraries:
+ * - arduino_pro_mini
+ * - bit_macros
+*/
 
-#include "arduino_pro_mini.h"
+#include "bit_macros.h"
+
 #include "serial_ledswitch.h"
 
 #define PIN_595_SER     2
@@ -20,9 +25,13 @@
 
 #define PIN_DISPLAY_DIO 5
 #define PIN_DISPLAY_CLK 6
-   
+
 #define PIN_BUZZER      9
 #define PIN_SW_IN       10
+
+#include "arduino_pro_mini.h"
+ArduinoLED led;
+PiezoBuzzer buzzer(PIN_BUZZER);
 
 // RTC uses I2C bus (A4, A5)
 // I have the Adafruit DS1307 RTC breakout board.
@@ -33,7 +42,7 @@ RTC_DS1307 rtc;
 // TM1637 4 digit led display
 // https://github.com/avishorp/TM1637
 #include <TM1637Display.h>
-TM1637Display digits(PIN_DISPLAY_CLK, PIN_DISPLAY_DIO);  
+TM1637Display digits(PIN_DISPLAY_CLK, PIN_DISPLAY_DIO);
 
 
 
@@ -51,27 +60,8 @@ int button_masks[BUTTON_COUNT] = { SW_1, SW_2, SW_3 };
 #define LED_R           0x02
 #define LED_G           0x01
 
-
 // For the switch on the rotary encoder https://github.com/NicoHood/PinChangeInterrupt
 #include "PinChangeInterrupt.h"
-
-#ifndef _bit_macros_
-#define _bit_macros_
-// TODO: these macros do not really belong here, but we don't have a standard shift register libary yet
-// macros for setting or clearing a bit or bit mask of bits.
-static inline void set_bit(unsigned int *x, unsigned int mask) {
-  *x |= mask;
-}
-static inline void clear_bit(unsigned int *x, unsigned int mask) {
-  *x &= ~mask;
-}
-static inline void toggle_bit(unsigned int *x, unsigned int mask) {
-  *x ^= mask; 
-}
-static inline int test_bit(unsigned int *x, unsigned int mask) {
-  return (*x & mask);
-}
-#endif
 
 volatile unsigned int _595_port = 0;
 
@@ -119,23 +109,12 @@ void lamp_test() {
   write_595();
   delay(100);
 
-  led_on();
+  led.on();
   delay(100);
-  led_off();
+  led.off();
   delay(100);
 }
 
-void click_sound() {
-  led_on();
-  tone(PIN_BUZZER, 1568, 20); // G6
-  led_off();
-}
-
-void error_sound() {
-  led_on();
-  tone(PIN_BUZZER, 103, 600); // G2
-  led_off();
-}
 
 int pressed_button = 0;
 void button_pressed() {
@@ -181,13 +160,13 @@ void setup() {
 //  lamp_test();
 
   if (!rtc.begin()) {
-    error_sound();
+    buzzer.errorSound();
   }
   if (! rtc.isrunning()) {
     // sets the RTC to the date & time this sketch was compiled
     rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
   }
-  
+
   digits.setBrightness(0x0a);
 }
 
@@ -214,14 +193,14 @@ void handle_buttons() {
       toggle_bit(&_595_port, LED_B);
     }
     if (pressed_button & SW_2) {
-      toggle_bit(&_595_port, LED_R);      
+      toggle_bit(&_595_port, LED_R);
     }
     if (pressed_button & SW_3) {
-      toggle_bit(&_595_port, LED_G);      
+      toggle_bit(&_595_port, LED_G);
     }
     write_595();
 
-    click_sound();  
+    buzzer.clickSound();
     pressed_button = 0;
   }
 }
@@ -235,7 +214,7 @@ void read_time() {
   int value = (h * 100) + m;
   int dots = (s % 2 == 0) ? 0x40: 0x00;
   digits.showNumberDecEx(value, dots, true);
-  
+
 //  d[0] = (h > 9) ? h / 10 : 0;
 //  d[1] = h % 10;
 //  d[2] = (m > 9) ? m / 10 : 0;
@@ -263,7 +242,7 @@ void loop() {
 //  }
 //  // 0x40 for decimal ex shows decimal places on this
 //  value+= 1;
-//  if (value > 9999) { value = 0; }  
+//  if (value > 9999) { value = 0; }
 //  digits.showNumberDecEx(value, dots, true);
 //  delay(500);
 //}
