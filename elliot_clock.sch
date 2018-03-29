@@ -29,6 +29,7 @@ LIBS:atmel
 LIBS:contrib
 LIBS:valves
 LIBS:local
+LIBS:elliot_clock-cache
 EELAYER 25 0
 EELAYER END
 $Descr USLetter 11000 8500
@@ -410,13 +411,7 @@ Wire Wire Line
 Wire Wire Line
 	8900 2650 8700 2650
 Wire Wire Line
-	8900 1850 8900 2250
-Wire Wire Line
-	8900 2250 8900 2650
-Wire Wire Line
-	8900 2650 8900 2900
-Wire Wire Line
-	8900 2900 8900 2950
+	8900 1850 8900 2950
 Wire Wire Line
 	8700 2250 8900 2250
 Connection ~ 8900 2650
@@ -430,17 +425,7 @@ Wire Wire Line
 Wire Wire Line
 	8700 3450 8900 3450
 Wire Wire Line
-	8900 3250 8900 3450
-Wire Wire Line
-	8900 3450 8900 3750
-Wire Wire Line
-	8900 3750 8900 4150
-Wire Wire Line
-	8900 4150 8900 4350
-Wire Wire Line
-	8900 4350 8900 4550
-Wire Wire Line
-	8900 4550 8900 4650
+	8900 3250 8900 4650
 Wire Wire Line
 	8900 3750 8700 3750
 Connection ~ 8900 3450
@@ -516,11 +501,7 @@ Wire Wire Line
 Wire Wire Line
 	3800 5000 3800 5050
 Wire Wire Line
-	5500 1700 5500 1950
-Wire Wire Line
-	5500 1950 5500 3050
-Wire Wire Line
-	5500 3050 5500 4100
+	5500 1700 5500 4100
 Wire Wire Line
 	5750 2750 5200 2750
 Wire Wire Line
@@ -565,35 +546,63 @@ Wire Wire Line
 Wire Wire Line
 	6000 1850 5600 1850
 Wire Wire Line
-	5600 1850 5600 3350
+	5600 1850 5600 4600
 Wire Wire Line
-	5600 3350 5600 4000
-Wire Wire Line
-	5600 4000 5600 4500
-Wire Wire Line
-	5600 4500 5600 4600
-Wire Wire Line
-	5750 3350 5600 3350
-Wire Wire Line
-	5750 3050 5500 3050
-Connection ~ 5500 3050
-Connection ~ 5600 3350
-Wire Wire Line
-	6000 1950 5500 1950
+	5500 1950 6000 1950
 Connection ~ 5500 1950
 Wire Wire Line
-	4600 2900 5100 2900
-Wire Wire Line
-	5100 2900 5100 2150
+	5100 2700 5100 2150
 Wire Wire Line
 	5100 2150 6000 2150
 Wire Wire Line
-	4600 2800 5000 2800
-Wire Wire Line
-	5000 2800 5000 2050
+	5000 2600 5000 2050
 Wire Wire Line
 	5000 2050 6000 2050
 Wire Wire Line
 	4850 4500 5600 4500
 Connection ~ 5600 4500
+Wire Wire Line
+	5000 2600 4600 2600
+Wire Wire Line
+	5100 2700 4600 2700
+$Comp
+L C C?
+U 1 1 5AB97982
+P 5700 3650
+F 0 "C?" H 5725 3750 50  0000 L CNN
+F 1 "4.7uF" H 5725 3550 50  0000 L CNN
+F 2 "" H 5738 3500 50  0001 C CNN
+F 3 "" H 5700 3650 50  0001 C CNN
+	1    5700 3650
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	5750 3350 5600 3350
+Connection ~ 5600 3350
+Wire Wire Line
+	5700 3850 5700 3800
+Wire Wire Line
+	5700 3850 5600 3850
+Connection ~ 5600 3850
+Wire Wire Line
+	5700 2650 5700 3500
+Wire Wire Line
+	5700 3050 5750 3050
+$Comp
+L R R?
+U 1 1 5AB97C90
+P 5700 2500
+F 0 "R?" V 5780 2500 50  0000 C CNN
+F 1 "10k" V 5700 2500 50  0000 C CNN
+F 2 "" V 5630 2500 50  0001 C CNN
+F 3 "" H 5700 2500 50  0001 C CNN
+	1    5700 2500
+	1    0    0    -1  
+$EndComp
+Connection ~ 5700 3050
+Wire Wire Line
+	5700 2350 5700 2300
+Wire Wire Line
+	5700 2300 5500 2300
+Connection ~ 5500 2300
 $EndSCHEMATC
