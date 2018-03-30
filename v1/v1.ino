@@ -29,6 +29,8 @@
 #define PIN_BUZZER      9
 #define PIN_SW_IN       10
 
+#define PIN_595_EN      8
+
 #include "arduino_pro_mini.h"
 ArduinoLED led;
 PiezoBuzzer buzzer(PIN_BUZZER);
@@ -44,6 +46,7 @@ RTC_DS1307 rtc;
 #include <TM1637Display.h>
 TM1637Display digits(PIN_DISPLAY_CLK, PIN_DISPLAY_DIO);
 
+#include <avr/power.h>
 
 
 // masks for 595 port pins (see schematic)
@@ -150,12 +153,13 @@ void setup() {
   pinMode(PIN_DISPLAY_CLK, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
   pinMode(PIN_SW_IN, INPUT_PULLUP);
-
+  pinMode(PIN_595_EN, OUTPUT);
+  digitalWrite(PIN_595_EN, HIGH);
+  
   digitalWrite(PIN_595_RCLK, LOW);
   set_bit(&_595_port, BUTTON_MASK);
   write_595();
   attachPinChangeInterrupt(digitalPinToPinChangeInterrupt(PIN_SW_IN), button_pressed, RISING);
-
 
 //  lamp_test();
 
@@ -168,6 +172,9 @@ void setup() {
   }
 
   digits.setBrightness(0x0a);
+
+  power_adc_disable();
+  power_timer1_disable();
 }
 
 
@@ -226,7 +233,7 @@ void loop() {
 //  flash_red_leds();
   handle_buttons();
   read_time();
-  delay(500);
+  delay(100);
 }
 
 
