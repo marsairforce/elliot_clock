@@ -34,6 +34,7 @@ void handle_buttons() {
       c.led_sw->toggle_led_green();
     }
     c.buzzer->clickSound();
+    c.led_sw->clear_pressed_button();
   }
 }
 

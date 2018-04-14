@@ -42,8 +42,15 @@ struct ledsw {
   public:
     ledsw(uint8_t ser, uint8_t srclk, uint8_t rclk, uint8_t srclr, uint8_t sw);
     void begin();
-    uint8_t get_pressed_button() { return this->pressed_button; }
+
+    // this needs to be called by the interrupt handler to set the internal pressed button state
     void read_buttons();
+
+    // this is called by our application to see which button(s) were pressed.
+    uint8_t get_pressed_button() { return this->pressed_button; }
+
+    // This needs to be called by our application after we have handled a pressed button(s) to reset the internal state.
+    void clear_pressed_button() { this->pressed_button = 0; }
 
     uint8_t get_pin_sw() {
       return pin_sw;
