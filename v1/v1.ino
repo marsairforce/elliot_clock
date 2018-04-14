@@ -20,12 +20,13 @@
 #define PIN_595_SER     2
 #define PIN_595_SRCLK   3
 #define PIN_595_RCLK    4
+#define PIN_595_SRCLR   8
+#define PIN_SW_IN       10
 
 #define PIN_DISPLAY_DIO 5
 #define PIN_DISPLAY_CLK 6
 
 #define PIN_BUZZER      9
-#define PIN_SW_IN       10
 
 #include "arduino_pro_mini.h"
 ArduinoLED led;
@@ -144,11 +145,13 @@ void setup() {
   pinMode(PIN_595_SER, OUTPUT);
   pinMode(PIN_595_SRCLK, OUTPUT);
   pinMode(PIN_595_RCLK, OUTPUT);
+  pinMode(PIN_595_SRCLR, OUTPUT);
   pinMode(PIN_DISPLAY_DIO, OUTPUT);
   pinMode(PIN_DISPLAY_CLK, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
-  pinMode(PIN_SW_IN, INPUT_PULLUP);
+  pinMode(PIN_SW_IN, INPUT);
 
+  digitalWrite(PIN_595_SRCLR, HIGH); // software enable the shift register feature.
   digitalWrite(PIN_595_RCLK, LOW);
   set_bit(&_595_port, BUTTON_MASK);
   write_595();
@@ -156,7 +159,8 @@ void setup() {
 
 
   lamp_test();
-
+  buzzer.clickSound();
+    
   if (!rtc.begin()) {
     buzzer.errorSound();
   }
