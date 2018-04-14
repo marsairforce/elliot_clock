@@ -43,6 +43,7 @@ RTC_DS1307 rtc;
 #include <TM1637Display.h>
 TM1637Display digits(PIN_DISPLAY_CLK, PIN_DISPLAY_DIO);
 
+#include <avr/power.h>
 
 
 // masks for 595 port pins (see schematic)
@@ -170,6 +171,9 @@ void setup() {
   }
 
   digits.setBrightness(0x0a);
+
+  power_adc_disable();
+  power_timer1_disable();
 }
 
 
@@ -228,7 +232,7 @@ void loop() {
 //  flash_red_leds();
   handle_buttons();
   read_time();
-  delay(500);
+  delay(100);
 }
 
 
