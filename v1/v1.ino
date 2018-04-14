@@ -17,8 +17,6 @@
 
 #include "bit_macros.h"
 
-#include "serial_ledswitch.h"
-
 #define PIN_595_SER     2
 #define PIN_595_SRCLK   3
 #define PIN_595_RCLK    4
@@ -68,8 +66,8 @@ volatile unsigned int _595_port = 0;
 void write_595() {
   shiftOut(PIN_595_SER, PIN_595_SRCLK, LSBFIRST, _595_port);
   digitalWrite(PIN_595_RCLK, HIGH);
-  digitalWrite(PIN_595_RCLK, LOW);
   digitalWrite(PIN_595_SER, LOW);
+  digitalWrite(PIN_595_RCLK, LOW);
 }
 
 
@@ -157,7 +155,7 @@ void setup() {
   attachPinChangeInterrupt(digitalPinToPinChangeInterrupt(PIN_SW_IN), button_pressed, RISING);
 
 
-//  lamp_test();
+  lamp_test();
 
   if (!rtc.begin()) {
     buzzer.errorSound();
