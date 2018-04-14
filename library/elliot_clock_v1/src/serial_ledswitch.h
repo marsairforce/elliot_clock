@@ -18,6 +18,7 @@ struct ledsw {
   uint8_t pin_ser;
   uint8_t pin_srclk;
   uint8_t pin_rclk;
+  uint8_t pin_srclr;
   uint8_t pin_sw;
 
   uint8_t pressed_button = 0;
@@ -39,7 +40,7 @@ struct ledsw {
     void write();
 
   public:
-    ledsw(uint8_t ser, uint8_t srclk, uint8_t rclk, uint8_t sw);
+    ledsw(uint8_t ser, uint8_t srclk, uint8_t rclk, uint8_t srclr, uint8_t sw);
     void begin();
     uint8_t get_pressed_button() { return this->pressed_button; }
     void read_buttons();

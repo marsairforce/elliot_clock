@@ -17,10 +17,11 @@ uint8_t button_masks[BUTTON_COUNT] = { SW_1, SW_2, SW_3 };
 #define LED_MASK        0x1F
 
 
-ledsw::ledsw(uint8_t ser, uint8_t srclk, uint8_t rclk, uint8_t sw) {
+ledsw::ledsw(uint8_t ser, uint8_t srclk, uint8_t rclk, uint8_t srclr, uint8_t sw) {
     this->pin_ser = ser;
     this->pin_srclk = srclk;
     this->pin_rclk = rclk;
+    this->pin_srclr = srclr;
     this->pin_sw = sw;
 }
 
@@ -28,7 +29,10 @@ void ledsw::begin() {
     pinMode(this->pin_ser, OUTPUT);
     pinMode(this->pin_srclk, OUTPUT);
     pinMode(this->pin_rclk, OUTPUT);
+    pinMode(this->pin_srclr, OUTPUT);
     pinMode(this->pin_sw, INPUT);
+
+    digitalWrite(this->pin_srclr, HIGH); // software enable the 595
 
     digitalWrite(this->pin_rclk, LOW);
     set_bit(&this->_data.raw, BUTTON_MASK);
