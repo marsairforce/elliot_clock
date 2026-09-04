@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "elliot_clock-rescue") (type "Legacy") (uri "${KIPRJMOD}/hardware-rescue.lib") (options "") (descr ""))
+)

@@ -1,0 +1,63 @@
+//
+// !!! WARNING !!! AUTO-GENERATED FILE!
+// PLEASE DO NOT MODIFY IT AND USE "platformio.ini":
+// https://docs.platformio.org/page/projectconf/section_env_build.html#build-flags
+//
+{
+    "configurations": [
+        {
+            "name": "PlatformIO",
+            "includePath": [
+                "/data/vol1/Documents/PlatformIO/Projects/printed_gear_clock/include",
+                "/data/vol1/Documents/PlatformIO/Projects/printed_gear_clock/src",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/drivers_nrf/delay",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/device",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/toolchain",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/toolchain/CMSIS/Include",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/variants/BBCmicrobitV2",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/libraries/SPI",
+                "/home/thein/.platformio/packages/framework-arduinonordicnrf5/libraries/Wire",
+                ""
+            ],
+            "browse": {
+                "limitSymbolsToIncludedHeaders": true,
+                "path": [
+                    "/data/vol1/Documents/PlatformIO/Projects/printed_gear_clock/include",
+                    "/data/vol1/Documents/PlatformIO/Projects/printed_gear_clock/src",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/drivers_nrf/delay",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/device",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/toolchain",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/cores/nRF5/SDK/components/toolchain/CMSIS/Include",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/variants/BBCmicrobitV2",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/libraries/SPI",
+                    "/home/thein/.platformio/packages/framework-arduinonordicnrf5/libraries/Wire",
+                    ""
+                ]
+            },
+            "defines": [
+                "PLATFORMIO=60119",
+                "ARDUINO_BBC_MICROBIT_V2",
+                "NRF52833_XXAA",
+                "USE_LFSYNT",
+                "ARDUINO=10805",
+                "F_CPU=16000000L",
+                "ARDUINO_ARCH_NRF5",
+                "NRF5",
+                ""
+            ],
+            "cStandard": "gnu11",
+            "cppStandard": "gnu++11",
+            "compilerPath": "/home/thein/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-gcc",
+            "compilerArgs": [
+                "-mthumb",
+                "-mcpu=cortex-m4",
+                "-mfloat-abi=softfp",
+                "-mfpu=fpv4-sp-d16",
+                ""
+            ]
+        }
+    ],
+    "version": 4
+}
