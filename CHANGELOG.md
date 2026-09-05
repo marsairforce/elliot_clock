@@ -4,6 +4,12 @@ This started off as literally an "evening project".
 Where for once went from idea to fully assembled and something
 that you can plug into a 9V battery and show someone it works.
 
+## 2026-09-04
+
+- Update motor to turn off between ticks. Saves a bit of energy and motor does not get as hot.
+- Option to mute ticks: press 3rd button. Uses green LED to show feedback we are in muted mode.
+  When hourly chime occurs in muted mode, RED LED flashes.
+
 ## 2026-09-03
 
 Salvage this module from the scrap. It was in the attic in a bit.

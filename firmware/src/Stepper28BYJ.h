@@ -6,8 +6,13 @@ class Stepper28BYJ
 {
 private:
     int8_t _stepIndex = 0;
+    unsigned long _lastStepTimeMs = 0;
+    bool _isCurrentlyEnabled = false;
 
-    // Writes the exact half-step coil configurations to the pins
+    // Time in milliseconds to leave the coils energized after a step completes
+    // 15ms gives the rotor plenty of time to stabilize under gear load before cutting power
+    static constexpr unsigned long HOLD_DURATION_MS = 15;
+
     void writePhase(uint8_t index)
     {
         switch (index)
@@ -60,10 +65,11 @@ private:
             digitalWrite(In3, LOW);
             digitalWrite(In4, HIGH);
             break;
-        default: // Safe fallback: all coils off
+        default:
             disable();
             break;
         }
+        _isCurrentlyEnabled = true;
     }
 
 public:
@@ -73,19 +79,19 @@ public:
         pinMode(In2, OUTPUT);
         pinMode(In3, OUTPUT);
         pinMode(In4, OUTPUT);
-        disable(); // Start un-energized
+        disable();
     }
 
-    // Turns off all output paths to prevent the ULN2003A from draining battery / overheating
     void disable()
     {
         digitalWrite(In1, LOW);
         digitalWrite(In2, LOW);
         digitalWrite(In3, LOW);
         digitalWrite(In4, LOW);
+        _isCurrentlyEnabled = false;
     }
 
-    // Increments a single step in a given direction
+    // Increments a single step and records the execution time
     void step(int8_t dir = DefaultDir)
     {
         if (dir > 0)
@@ -97,5 +103,15 @@ public:
             _stepIndex = (_stepIndex - 1 + 8) % 8;
         }
         writePhase(_stepIndex);
+        _lastStepTimeMs = millis(); // Refresh power-down countdown anchor
+    }
+
+    // NEW: Non-blocking manager function. Must be called continuously in loop()
+    void update()
+    {
+        if (_isCurrentlyEnabled && (millis() - _lastStepTimeMs >= HOLD_DURATION_MS))
+        {
+            disable(); // Safely shut down driver paths during clock idle periods
+        }
     }
 };
