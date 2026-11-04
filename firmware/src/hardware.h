@@ -55,3 +55,18 @@ ShiftRegister595<PIN_595_RCLK, PIN_SW_IN> shiftReg;
 // Instantiate the motor class.
 // Change the final parameter to -1 for the v1.1 chassis, or 1 for the v1 chassis!
 Stepper28BYJ<MOTOR_IN1, MOTOR_IN2, MOTOR_IN3, MOTOR_IN4, -1> clockMotor;
+
+#include <EEPROM.h>
+
+// Alarm Data Structure
+struct Alarm
+{
+    bool enabled;
+    uint8_t hour;
+    uint8_t minute;
+    uint8_t daysMask; // Bitmask: Sun=0, Mon=1, Tue=2, Wed=3, Thu=4, Fri=5, Sat=6
+};
+
+#define NUM_ALARMS 5
+Alarm alarms[NUM_ALARMS];
+const int EEPROM_ALARMS_START_ADDR = 10; // Start after system variables

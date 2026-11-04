@@ -65,16 +65,78 @@ public:
         }
     }
 
-    void playHourlyChime()
+    void playHourlyChime(int hour12)
     {
         if (!_enabled)
         {
             return;
         }
-        tone(PIN_BUZZER, 1500);
-        delay(150);
-        tone(PIN_BUZZER, 1200);
-        delay(300);
+        // Authentic 16-note Westminster Quarters full-hour melody
+        // Based on Wikipedia changes 2, 3, 4, and 5 (B3, E4, F#4, G#4)
+        int westminsterNotes[16] = {
+            330, 415, 370, 247, // Change 2: E4, G#4, F#4, B3
+            330, 370, 415, 330, // Change 3: E4, F#4, G#4, E4
+            415, 330, 370, 247, // Change 4: G#4, E4, F#4, B3
+            247, 370, 415, 330  // Change 5: B3, F#4, G#4, E4
+        };
+
+        // Standard timing: shorter notes with longer holds on the final note of each change
+        int noteDurations[16] = {
+            800, 800, 800, 1600,
+            800, 800, 800, 1600,
+            800, 800, 800, 1600,
+            800, 800, 800, 1800};
+
+        // Play the 16-note melody smoothly
+        for (int i = 0; i < 16; i++)
+        {
+            tone(PIN_BUZZER, westminsterNotes[i]);
+            delay(noteDurations[i]);
+            noTone(PIN_BUZZER);
+            delay(80); // Breathing gap between notes
+        }
+
+        // 2. Dramatic pause before the hour strikes
+        delay(1200);
+
+        // 3. Strike the deep, resonant "bong" once per hour
+        for (int h = 0; h < hour12; h++)
+        {
+            tone(PIN_BUZZER, 930); // Deep C3 frequency mimics a heavy bronze bell
+            delay(200);
+            noTone(PIN_BUZZER);
+
+            // Pause between successive bongs (skip delay on the final strike)
+            if (h < hour12 - 1)
+            {
+                delay(800);
+            }
+        }
+    }
+
+    void playAlarmChime()
+    {
+        if (!_enabled)
+        {
+            return;
+        }
+        // 1. Rising musical wake-up notes (C5, E5, G5, C6)
+        int notes[] = {523, 659, 784, 1046};
+        for (int i = 0; i < 4; i++)
+        {
+            tone(PIN_BUZZER, notes[i]);
+            delay(100);
+        }
+        noTone(PIN_BUZZER);
+        delay(80);
+
+        // 2. Urgent double-beep finish (A5 note)
+        tone(PIN_BUZZER, 880);
+        delay(120);
+        noTone(PIN_BUZZER);
+        delay(80);
+        tone(PIN_BUZZER, 880);
+        delay(120);
         noTone(PIN_BUZZER);
     }
 
