@@ -54,11 +54,25 @@ Pressing the button again or pressing a different button turns off the mode.
 Pressing the third button just turns off the modes.
 
 We make use of the real time clock to read the current time. This is used to compute how much time has elapsed since we last moved the motor.
-When we combine this with how many steps are required to do a rotation we can handle the number of steps that are required right now to keep the hands moving in proper time.
+
+- When we combine this with how many steps are required to do a rotation we can handle the number of steps that are required right now to keep the hands moving in proper time.
 
 I made use of the buzzer. The clock makes a fake tick tock ticking sound and plays a chime at every hour, only if the time of day is between 8 am and 9 pm.
 
 Some help was provided by Google Gemini to debug and write the software pieces.
+
+### Upgrades
+
+Following the first boot up:
+
+- Added a simple serial terminal menus. When connecting a USB-to-serial cable to the programming pins on the Ardino pro mini we can now see this menu:
+  ![serial menu](./doc/serial_menu.png)
+
+  This lets us set the time, date, and up to 5 alarms.
+
+  Each alarm can be set for weekdays, weekend, every day and can then be enabled / disabled. Alarm settings are stored in the EEPROM so persist firmware and power cycles.
+
+- While adding an alarm tone, upgraded the hourly chime to be the Westminister chime and then beep once for every hour (up to 12 hours)
 
 ## Printed Clock Chassis
 
@@ -77,8 +91,6 @@ The printed clock had two main versions.
 ## Ideas for future enhancements
 
 The printed clock hardware does not have sensors to provide feedback tha the hands are actually moving. We have no way of knowing what position the hands are currently in. If we lose power for a bit we need to use the buttons to adjust the time.
-
-The real time clock has the concept of the actual time and date, but we have no way to see what that is or set it, unles we attach the serial programming cable and run a differnt sketch.
 
 I was thinking some way to access it and set alarms might be neat. But then this is probably a radio device, or buttons, or a small display.
 
