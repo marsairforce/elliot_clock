@@ -50,9 +50,10 @@ public:
         tone(_pin, 3000, 10); // High pitch, ultra short duration
     }
 
-    void clockTick(uint8_t currentSecond)
+    uint8_t clockTick(uint8_t currentSecond)
     {
         if (!_enabled)
+
             return;
 
         if (currentSecond % 2 == 0)
@@ -63,6 +64,7 @@ public:
         {
             tone(_pin, 2600, 4); // Clear "Tock"
         }
+        return currentSecond;
     }
 
     void playHourlyChime(int hour12)

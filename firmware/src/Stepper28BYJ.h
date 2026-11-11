@@ -1,6 +1,16 @@
 #pragma once
 #include <Arduino.h>
 
+const int MOTOR_DELAY = 4; // in milliseconds
+constexpr unsigned long PAUSE_US = (60UL * 1000UL * 1000UL) / 4096UL;
+constexpr unsigned long FAST_PAUSE_US = 1000UL;
+// this used to be 4000
+constexpr unsigned long MOTOR_STEP_PAUSE_US = 2000UL;
+
+constexpr int STEPS_PER_REVOLUTION = 4096; // 28BYJ-48 stepper motor with 1:64 gear reduction and 64 half-steps per revolution
+// Tracking Time via Motor Steps
+// 4096 steps per minute = ~68.2667 steps per second
+constexpr float STEPS_PER_SECOND = STEPS_PER_REVOLUTION / 60.0f;
 template <uint8_t In1, uint8_t In2, uint8_t In3, uint8_t In4, int8_t DefaultDir = 1>
 class Stepper28BYJ
 {
@@ -10,8 +20,8 @@ private:
     bool _isCurrentlyEnabled = false;
 
     // Time in milliseconds to leave the coils energized after a step completes
-    // 15ms gives the rotor plenty of time to stabilize under gear load before cutting power
-    static constexpr unsigned long HOLD_DURATION_MS = 15;
+    // This used to be 15ms
+    static constexpr unsigned long HOLD_DURATION_MS = 10;
 
     void writePhase(uint8_t index)
     {

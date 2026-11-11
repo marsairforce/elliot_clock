@@ -1,16 +1,11 @@
 #include "hardware.h"
 
-// Since we just sleep between moving the motor, this allows for fine adjustments if needed.
-#define ADJ 0UL
-
 // For 4096 steps/rev (1:64 gear reduction, and 64 half steps per revolution)
 // For a clock to make it move one full revolution every 60 seconds, we need to make 4096 steps in 60 seconds, which is 68.2667 steps per second.
 // we need about 2ms
 
-const int MOTOR_DELAY = 4; // in milliseconds
-constexpr unsigned long PAUSE_US = (60UL * 1000UL * 1000UL) / 4096UL + ADJ;
-constexpr unsigned long FAST_PAUSE_US = 2000UL;
-constexpr unsigned long MOTOR_STEP_PAUSE_US = 4000UL;
+// time between trying to read the RTC
+constexpr unsigned long RTC_READ_DELAY = 50;
 
 // Cruise control timeout: 60 minutes in milliseconds (60 * 60 * 1000)
 constexpr unsigned long CRUISE_TIMEOUT_MS = 3600000UL;
@@ -20,10 +15,6 @@ volatile bool buttonPressed = false;
 uint8_t currentLedState = 0x00;
 unsigned long lastFastStepTimeUs = 0;
 unsigned long lastNormalStepTimeUs = 0;
-
-// Tracking Time via Motor Steps
-// 4096 steps per minute = ~68.2667 steps per second
-constexpr float STEPS_PER_SECOND = 4096.0f / 60.0f;
 
 uint32_t bootUnixTime = 0;    // Timestamp when the clock started up
 int32_t targetStepCount = 0;  // How many steps the motor *should* have taken
@@ -167,6 +158,7 @@ void printMenu()
     Serial.println(F(" [3] - Set Time only (HH:MM:SS)"));
     Serial.println(F(" [4] - Set Both Date & Time"));
     Serial.println(F(" [5] - Configure Alarms (1-5)"));
+    Serial.println(F(" [6] - Manual Hand Position / Step Drive"));
     Serial.println(F(" [h] - Show this menu"));
     Serial.println(F("=================================="));
 }
@@ -422,6 +414,72 @@ void handleSerialMenu()
                 Serial.println(F("Cancelled."));
             }
         }
+        // [6] Manual Hand Position & Minute Offset
+        else if (cmd == '6')
+        {
+            Serial.println(F("\n--- Manual Hand Adjustment ---"));
+            Serial.println(F("Controls the stepper motor directly to physical-align hands."));
+            Serial.println(F(" [f] Forward 1 hour"));
+            Serial.println(F(" [r] Reverse 1 hour"));
+            Serial.println(F(" [m] Move by minutes (e.g., 5, -2, 0.5)"));
+            Serial.println(F(" [x] Exit manual adjustment"));
+            Serial.print(F("Select command [f/r/m/x]: "));
+
+            String subCmd = readLine();
+            subCmd.trim();
+
+            if (subCmd.equalsIgnoreCase("f") || subCmd.equalsIgnoreCase("r"))
+            {
+                int8_t direction = subCmd.equalsIgnoreCase("f") ? -1 : 1;
+                Serial.print(F("Moving 1 hour ... "));
+
+                int32_t stepsToMove = STEPS_PER_REVOLUTION * 60;
+                for (int32_t s = 0; s < stepsToMove; s++)
+                {
+                    clockMotor.step(direction);
+                    delayMicroseconds(FAST_PAUSE_US); // 2ms torque-safe pulse window
+                }
+                Serial.println(F("Done."));
+            }
+            else if (subCmd.equalsIgnoreCase("m"))
+            {
+                Serial.print(F("Enter minutes to move (positive for forward, negative for reverse): "));
+                String minStr = readLine();
+                float minutesToMove = minStr.toFloat();
+
+                if (minutesToMove != 0.0f)
+                {
+                    int8_t direction = (minutesToMove > 0) ? -1 : 1;
+
+                    // 4096 steps per 1 minute of clock time
+                    long totalSteps = (long)(abs(minutesToMove) * STEPS_PER_REVOLUTION);
+
+                    Serial.print(F("Moving "));
+                    Serial.print(minutesToMove);
+                    Serial.print(F(" minutes ("));
+                    Serial.print(totalSteps);
+                    Serial.println(F(" steps)..."));
+
+                    for (long s = 0; s < totalSteps; s++)
+                    {
+                        clockMotor.step(direction);
+                        delayMicroseconds(FAST_PAUSE_US); // 2ms step pause
+                    }
+                    Serial.println(F("Finished minute adjustment."));
+                }
+                else
+                {
+                    Serial.println(F("Invalid or zero minutes."));
+                }
+            }
+
+            // Re-zero baseline so the clock recalculates smoothly from the new hand position
+            DateTime current = rtc.now();
+            bootUnixTime = current.unixtime();
+            currentStepCount = 0;
+
+            Serial.println(F("[SUCCESS] Cruise control baseline re-synced."));
+        }
         // [h] Show Menu
         else if (cmd == '\n' || cmd == '\r' || cmd == 'h' || cmd == 'H' || cmd == '?')
         {
@@ -485,14 +543,11 @@ void loop()
 
     static DateTime now = rtc.now();
     static unsigned long lastRtcCheckMs = 0;
-    if (millis() - lastRtcCheckMs >= 500)
+    if (millis() - lastRtcCheckMs >= RTC_READ_DELAY)
     {
         lastRtcCheckMs = millis();
         now = rtc.now();
     }
-
-    // Give the motor class a heartbeat to handle its power-down timers
-    clockMotor.update();
 
     // ==========================================
     // MULTI-ALARM TRIGGER CHECKER
@@ -586,8 +641,8 @@ void loop()
                 static uint32_t lastSoundSecond = 0;
                 if (now.second() != lastSoundSecond)
                 {
-                    buzzer.clockTick(now.second());
-                    lastSoundSecond = now.second(); // Lock it out for the rest of this second
+
+                    lastSoundSecond = buzzer.clockTick(now.second());
                 }
 
                 clockMotor.step(-1); // Advance forward
@@ -744,4 +799,7 @@ void loop()
 
         buttonPressed = false;
     }
+
+    // Give the motor class a heartbeat to handle its power-down timers
+    clockMotor.update();
 }
